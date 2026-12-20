@@ -18,6 +18,9 @@
 
 #include "../Common/ArchiveExtractCallback.h"
 #include "../Common/PropIDUtils.h"
+#ifndef Z7_SFX
+#include "../Common/ZipRegistry.h"
+#endif
 
 #include "../Explorer/MyMessages.h"
 
@@ -35,6 +38,33 @@ using namespace NFile;
 using namespace NDir;
 
 static const wchar_t * const kIncorrectOutDir = L"Incorrect output directory path";
+
+#ifndef Z7_SFX
+static void OpenFolderAfterExtract(const FString &outputDir)
+{
+  UString folder = fs2us(outputDir);
+  const int asteriskPos = folder.Find(L'*');
+  if (asteriskPos >= 0)
+    folder.DeleteFrom((unsigned)asteriskPos);
+  if (folder.IsEmpty())
+  {
+    FString curDir;
+    if (GetCurrentDir(curDir))
+      folder = fs2us(curDir);
+  }
+  if (folder.IsEmpty())
+    return;
+  NName::NormalizeDirPathPrefix(folder);
+
+  // FindFirstFile / stat fail with a trailing directory separator.
+  while (folder.Len() > 3 && folder.Back() == L'\\')
+    folder.DeleteBack();
+
+  if (!NFile::NFind::DoesDirExist(us2fs(folder)))
+    return;
+  ::ShellExecuteW(NULL, L"explore", folder.Ptr(), NULL, NULL, SW_SHOWNORMAL);
+}
+#endif
 
 #ifndef Z7_SFX
 
@@ -193,8 +223,15 @@ HRESULT ExtractGUI(
   extracter.FormatIndices = &formatIndices;
   extracter.ExcludedFormatIndices = &excludedFormatIndices;
 
+  #ifndef Z7_SFX
+  bool openFolder = false;
+  #endif
+
   if (!options.TestMode)
   {
+    #ifndef Z7_SFX
+    openFolder = NExtract::Read_OpenFolder();
+    #endif
     FString outputDir = options.OutputDir;
     #ifndef UNDER_CE
     if (outputDir.IsEmpty())
@@ -234,6 +271,9 @@ HRESULT ExtractGUI(
         return E_ABORT;
 
       outputDir = us2fs(dialog.DirPath);
+      #ifndef Z7_SFX
+      openFolder = dialog.OpenFolder.Val;
+      #endif
 
       options.OverwriteMode = dialog.OverwriteMode;
       options.PathMode = dialog.PathMode;
@@ -293,5 +333,9 @@ HRESULT ExtractGUI(
 
   RINOK(extracter.Create(title, hwndParent))
   messageWasDisplayed = extracter.ThreadFinishedOK && extracter.MessagesDisplayed;
+  #ifndef Z7_SFX
+  if (!options.TestMode && openFolder && extracter.Result == S_OK && extractCallback->IsOK())
+    OpenFolderAfterExtract(options.OutputDir);
+  #endif
   return extracter.Result;
 }

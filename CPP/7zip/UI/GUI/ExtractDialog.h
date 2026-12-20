@@ -90,6 +90,7 @@ public:
   #endif
 
   CBoolPair ElimDup;
+  CBoolPair OpenFolder;
 
   INT_PTR Create(HWND aWndParent = NULL)
   {
@@ -106,6 +107,7 @@ public:
     OverwriteMode_Force(false)
   {
     ElimDup.Val = true;
+    OpenFolder.Val = true;
   }
 
 };

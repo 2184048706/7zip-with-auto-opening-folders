@@ -37,6 +37,7 @@ static const UInt32 kLangIDs[] =
   IDX_SETTINGS_SINGLE_CLICK,
   IDX_SETTINGS_ALTERNATIVE_SELECTION,
   IDX_SETTINGS_LARGE_PAGES,
+  IDX_SETTINGS_OPEN_FOLDER,
   IDT_MEM_USAGE_EXTRACT
   // , IDT_COMPRESS_MEMORY
 };
@@ -117,6 +118,7 @@ bool CSettingsPage::OnInit()
   _wasChanged = false;
   _largePages_wasChanged = false;
   _memx_wasChanged = false;
+  _openFolder_wasChanged = false;
   /*
   _wasChanged_MemLimit = false;
   _memLimitStrings.Clear();
@@ -144,6 +146,8 @@ bool CSettingsPage::OnInit()
     CheckButton(IDX_SETTINGS_LARGE_PAGES, ReadLockMemoryEnable());
   else
     EnableItem(IDX_SETTINGS_LARGE_PAGES, false);
+
+  CheckButton(IDX_SETTINGS_OPEN_FOLDER, NExtract::Read_OpenFolder());
 
 
   /*
@@ -321,6 +325,12 @@ LONG CSettingsPage::OnApply()
     _memx_wasChanged = false;
   }
 
+  if (_openFolder_wasChanged)
+  {
+    NExtract::Save_OpenFolder(IsButtonCheckedBool(IDX_SETTINGS_OPEN_FOLDER));
+    _openFolder_wasChanged = false;
+  }
+
   /*
   if (_wasChanged_MemLimit)
   {
@@ -435,6 +445,10 @@ bool CSettingsPage::OnButtonClicked(unsigned buttonID, HWND buttonHWND)
 
     case IDX_SETTINGS_LARGE_PAGES:
       _largePages_wasChanged = true;
+      break;
+
+    case IDX_SETTINGS_OPEN_FOLDER:
+      _openFolder_wasChanged = true;
       break;
 
     case IDX_SETTINGS_MEM_SET:

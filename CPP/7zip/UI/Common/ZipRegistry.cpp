@@ -99,6 +99,7 @@ static LPCTSTR const kElimDup = TEXT("ElimDup");
 // static LPCTSTR const kAltStreams = TEXT("AltStreams");
 static LPCTSTR const kNtSecur = TEXT("Security");
 static LPCTSTR const kMemLimit = TEXT("MemLimit");
+static LPCTSTR const kOpenFolder = TEXT("OpenFolder");
 
 void CInfo::Save() const
 {
@@ -116,6 +117,7 @@ void CInfo::Save() const
   // Key_Set_BoolPair(key, kAltStreams, AltStreams);
   Key_Set_BoolPair(key, kNtSecur, NtSecurity);
   Key_Set_BoolPair(key, kShowPassword, ShowPassword);
+  Key_Set_BoolPair(key, kOpenFolder, OpenFolder);
 
   key.RecurseDeleteKey(kPathHistory);
   key.SetValue_Strings(kPathHistory, Paths);
@@ -127,6 +129,14 @@ void Save_ShowPassword(bool showPassword)
   CKey key;
   CreateMainKey(key, kKeyName);
   key.SetValue(kShowPassword, showPassword);
+}
+
+void Save_OpenFolder(bool openFolder)
+{
+  CS_LOCK
+  CKey key;
+  CreateMainKey(key, kKeyName);
+  key.SetValue(kOpenFolder, openFolder);
 }
 
 void Save_LimitGB(UInt32 limit_GB)
@@ -145,6 +155,7 @@ void CInfo::Load()
   OverwriteMode_Force = false;
   
   SplitDest.Val = true;
+  OpenFolder.Val = true;
 
   Paths.Clear();
 
@@ -172,6 +183,7 @@ void CInfo::Load()
   // Key_Get_BoolPair(key, kAltStreams, AltStreams);
   Key_Get_BoolPair(key, kNtSecur, NtSecurity);
   Key_Get_BoolPair(key, kShowPassword, ShowPassword);
+  Key_Get_BoolPair_true(key, kOpenFolder, OpenFolder);
 }
 
 bool Read_ShowPassword()
@@ -183,6 +195,17 @@ bool Read_ShowPassword()
     return showPassword;
   key.GetValue_bool_IfOk(kShowPassword, showPassword);
   return showPassword;
+}
+
+bool Read_OpenFolder()
+{
+  CS_LOCK
+  CKey key;
+  bool openFolder = true;
+  if (OpenMainKey(key, kKeyName) != ERROR_SUCCESS)
+    return openFolder;
+  key.GetValue_bool_IfOk(kOpenFolder, openFolder);
+  return openFolder;
 }
 
 UInt32 Read_LimitGB()

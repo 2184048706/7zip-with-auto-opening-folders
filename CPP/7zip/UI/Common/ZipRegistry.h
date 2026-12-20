@@ -34,6 +34,7 @@ namespace NExtract
     // CBoolPair AltStreams;
     CBoolPair NtSecurity;
     CBoolPair ShowPassword;
+    CBoolPair OpenFolder;
 
     UStringVector Paths;
 
@@ -43,6 +44,9 @@ namespace NExtract
   
   void Save_ShowPassword(bool showPassword);
   bool Read_ShowPassword();
+
+  void Save_OpenFolder(bool openFolder);
+  bool Read_OpenFolder();
 
   void Save_LimitGB(UInt32 limit_GB);
   UInt32 Read_LimitGB();
