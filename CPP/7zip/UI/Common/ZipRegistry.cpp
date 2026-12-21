@@ -487,6 +487,26 @@ bool MemLimit_Load(NCompression::CMemUse &mu)
 
 static LPCTSTR const kOptionsInfoKeyName = TEXT("Options");
 
+static LPCTSTR const kAskOpenFolder = TEXT("AskOpenFolderAfterExtract");
+
+bool ReadAskOpenFolder()
+{
+  CS_LOCK
+  CKey key;
+  bool enabled = false;
+  if (OpenMainKey(key, kOptionsInfoKeyName) == ERROR_SUCCESS)
+    key.GetValue_bool_IfOk(kAskOpenFolder, enabled);
+  return enabled;
+}
+
+void SaveAskOpenFolder(bool enabled)
+{
+  CS_LOCK
+  CKey key;
+  CreateMainKey(key, kOptionsInfoKeyName);
+  key.SetValue(kAskOpenFolder, enabled);
+}
+
 namespace NWorkDir
 {
 static LPCTSTR const kWorkDirType = TEXT("WorkDirType");

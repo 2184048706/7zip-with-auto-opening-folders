@@ -44,7 +44,8 @@ static HRESULT DecompressArchive(
     IFolderArchiveExtractCallback *callbackFAE,
     CArchiveExtractCallback *ecs,
     UString &errorMessage,
-    UInt64 &stdInProcessed)
+    UInt64 &stdInProcessed,
+    FString &outputFolder)
 {
   const CArc &arc = arcLink.Arcs.Back();
   stdInProcessed = 0;
@@ -207,6 +208,7 @@ static HRESULT DecompressArchive(
     return res;
   }
 
+  outputFolder = outDir;
   ecs->Init(
       options.NtOptions,
       options.StdInMode ? &wildcardCensor : NULL,
@@ -565,7 +567,7 @@ HRESULT Extract(
         options,
         calcCrc,
         extractCallback, faeCallback, ecs,
-        errorMessage, packProcessed))
+        errorMessage, packProcessed, st.OutputFolder))
 
     if (!options.StdInMode)
       packProcessed = fi.Size + arcLink.VolumesSize;

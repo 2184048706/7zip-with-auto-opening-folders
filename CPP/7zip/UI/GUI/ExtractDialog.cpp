@@ -21,6 +21,9 @@
 #include "ExtractDialog.h"
 #include "ExtractDialogRes.h"
 #include "ExtractRes.h"
+#if !defined(Z7_SFX) && !defined(Z7_NO_REGISTRY) && !defined(UNDER_CE)
+#include "../FileManager/OpenExtractFolder.h"
+#endif
 
 using namespace NWindows;
 using namespace NFile;
@@ -168,6 +171,9 @@ bool CExtractDialog::OnInit()
   #else
   
   _info.Load();
+  #if !defined(Z7_SFX) && !defined(UNDER_CE)
+  InitAskOpenFolder(*this);
+  #endif
 
   if (_info.PathMode == NExtract::NPathMode::kCurPaths)
     _info.PathMode = NExtract::NPathMode::kFullPaths;
@@ -405,6 +411,9 @@ void CExtractDialog::OnOK()
       AddUniqueString(_info.Paths, sTemp);
     }
   _info.Save();
+  #if !defined(Z7_SFX) && !defined(UNDER_CE)
+  SaveAskOpenFolder(IsButtonCheckedBool(IDX_EXTRACT_ASK_OPEN));
+  #endif
   #endif
   
   CModalDialog::OnOK();

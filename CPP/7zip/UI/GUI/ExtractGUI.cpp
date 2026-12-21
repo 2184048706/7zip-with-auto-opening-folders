@@ -27,6 +27,9 @@
 #include "ExtractDialog.h"
 #include "ExtractGUI.h"
 #include "HashGUI.h"
+#if !defined(Z7_SFX) && !defined(Z7_NO_REGISTRY) && !defined(UNDER_CE)
+#include "../FileManager/OpenExtractFolder.h"
+#endif
 
 #include "../FileManager/PropertyNameRes.h"
 
@@ -85,6 +88,7 @@ public:
 
   CMyComPtr<IFolderArchiveExtractCallback> FolderArchiveExtractCallback;
   UString Title;
+  UString CompletedFolder;
 
   CPropNameValPairs Pairs;
 };
@@ -128,6 +132,22 @@ HRESULT CThreadExtracting::ProcessVirt()
   #ifndef Z7_SFX
   if (res == S_OK && ExtractCallbackSpec->IsOK())
   {
+    if (!HashBundle && !Options->TestMode && !Options->StdOutMode &&
+        (Stat.NumFiles || Stat.NumFolders) && !Stat.OutputFolder.IsEmpty())
+    {
+      CompletedFolder = fs2us(Stat.OutputFolder);
+      if (Stat.NumArchives > 1)
+      {
+        CompletedFolder = fs2us(Options->OutputDir);
+        const int star = CompletedFolder.Find(L'*');
+        if (star >= 0)
+        {
+          CompletedFolder.DeleteFrom((unsigned)star);
+          const int slash = CompletedFolder.ReverseFind_PathSepar();
+          CompletedFolder.DeleteFrom((unsigned)(slash + 1));
+        }
+      }
+    }
     if (HashBundle)
     {
       AddValuePair(Pairs, IDS_ARCHIVES_COLON, Stat.NumArchives);
@@ -293,5 +313,10 @@ HRESULT ExtractGUI(
 
   RINOK(extracter.Create(title, hwndParent))
   messageWasDisplayed = extracter.ThreadFinishedOK && extracter.MessagesDisplayed;
+  #if !defined(Z7_SFX) && !defined(Z7_NO_REGISTRY) && !defined(UNDER_CE)
+  if (extracter.ThreadFinishedOK && extracter.Result == S_OK &&
+      !options.YesToAll && extracter.Sync.Messages.IsEmpty())
+    AskOpenExtractFolder(hwndParent, extracter.CompletedFolder);
+  #endif
   return extracter.Result;
 }

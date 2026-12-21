@@ -20,6 +20,7 @@
 #include "HelpUtils.h"
 #include "LangUtils.h"
 #include "MenuPage.h"
+#include "OpenExtractFolder.h"
 #include "MenuPageRes.h"
 
 
@@ -188,6 +189,7 @@ bool CMenuPage::OnInit()
 
   CheckButton(IDX_SYSTEM_CASCADED_MENU, ci.Cascaded.Val);
   CheckButton(IDX_SYSTEM_ICON_IN_MENU, ci.MenuIcons.Val);
+  InitAskOpenFolder(*this);
   CheckButton(IDX_EXTRACT_ELIM_DUP, ci.ElimDup.Val);
 
   _listView.Attach(GetItem(IDL_SYSTEM_OPTIONS));
@@ -318,6 +320,12 @@ LONG CMenuPage::OnApply()
 
   #endif
 
+  if (_askOpenChanged)
+  {
+    SaveAskOpenFolder(IsButtonCheckedBool(IDX_EXTRACT_ASK_OPEN));
+    _askOpenChanged = false;
+  }
+
   if (_cascaded_Changed
       || _menuIcons_Changed
       || _elimDup_Changed
@@ -383,6 +391,7 @@ bool CMenuPage::OnButtonClicked(unsigned buttonID, HWND buttonHWND)
 
     case IDX_SYSTEM_CASCADED_MENU: _cascaded_Changed = true; break;
     case IDX_SYSTEM_ICON_IN_MENU: _menuIcons_Changed = true; break;
+    case IDX_EXTRACT_ASK_OPEN: _askOpenChanged = true; break;
     case IDX_EXTRACT_ELIM_DUP: _elimDup_Changed = true; break;
     // case IDX_EXTRACT_WRITE_ZONE: _writeZone_Changed = true; break;
       

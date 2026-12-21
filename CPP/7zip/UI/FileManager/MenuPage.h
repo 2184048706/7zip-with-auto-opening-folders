@@ -24,6 +24,7 @@ class CMenuPage: public NWindows::NControl::CPropertyPage
 
   bool _cascaded_Changed;
   bool _menuIcons_Changed;
+  bool _askOpenChanged;
   bool _elimDup_Changed;
   bool _writeZone_Changed;
   bool _flags_Changed;
@@ -32,6 +33,7 @@ class CMenuPage: public NWindows::NControl::CPropertyPage
   {
     _cascaded_Changed = false;
     _menuIcons_Changed = false;
+    _askOpenChanged = false;
     _elimDup_Changed = false;
     _writeZone_Changed = false;
     _flags_Changed = false;

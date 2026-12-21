@@ -54,6 +54,10 @@ BEGIN
   CONTROL   "Restore file security", IDX_EXTRACT_NT_SECUR, MY_CHECKBOX,
             g2x, m + 104, g2xs, 10
   
+#if !defined(Z7_SFX) && !defined(Z7_NO_REGISTRY) && !defined(UNDER_CE)
+  CONTROL   "Ask to open destination after extraction", IDX_EXTRACT_ASK_OPEN, MY_CHECKBOX,
+            g2x, m + 121, g2xs, 10
+#endif
   DEFPUSHBUTTON  "OK",     IDOK,     bx3, by, bxs, bys, WS_GROUP
   PUSHBUTTON     "Cancel", IDCANCEL, bx2, by, bxs, bys
   PUSHBUTTON     "Help",   IDHELP,   bx1, by, bxs, bys

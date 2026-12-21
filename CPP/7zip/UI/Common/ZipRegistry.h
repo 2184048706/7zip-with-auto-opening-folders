@@ -187,6 +187,9 @@ namespace NWorkDir
 }
 
 
+bool ReadAskOpenFolder();
+void SaveAskOpenFolder(bool enabled);
+
 struct CContextMenuInfo
 {
   CBoolPair Cascaded;

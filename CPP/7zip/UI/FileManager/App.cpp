@@ -23,6 +23,7 @@
 #include "FormatUtils.h"
 #include "IFolder.h"
 #include "LangUtils.h"
+#include "OpenExtractFolder.h"
 #include "MyLoadMenu.h"
 #include "RegistryUtils.h"
 #include "ViewSettings.h"
@@ -795,7 +796,11 @@ void CApp::OnCopy(bool move, bool copyToSame, unsigned srcPanelIndex)
     options.replaceAltStreamChars = false;
     options.showErrorMessages = true;
 
-    result = srcPanel.CopyTo(options, indices, NULL);
+    const bool extracting = !useTemp && !move && srcPanel.IsArcFolder();
+    UStringVector messages;
+    result = srcPanel.CopyTo(options, indices, extracting ? &messages : NULL);
+    if (extracting && result == S_OK && messages.IsEmpty())
+      AskOpenExtractFolder(srcPanel.GetParent(), destPath);
   }
   
   if (result == S_OK && useDestPanel)

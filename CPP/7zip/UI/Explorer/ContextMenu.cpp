@@ -1564,11 +1564,14 @@ static HRESULT LoadPaths(IShellItemArray *psiItemArray, UStringVector &paths)
 
 void CZipExplorerCommand::LoadItems(IShellItemArray *psiItemArray)
 {
+  CurrentSubCommand = 0;
   SubCommands.Clear();
   _fileNames.Clear();
   {
     UStringVector paths;
     if (LoadPaths(psiItemArray, paths) != S_OK)
+      return;
+    if (paths.IsEmpty())
       return;
     _fileNames = paths;
   }
@@ -1600,6 +1603,9 @@ void CZipExplorerCommand::LoadItems(IShellItemArray *psiItemArray)
       
     CZipContextMenu *shellExt = new CZipContextMenu();
     shellExt->IsRoot = false;
+    shellExt->_fileNames_WereReduced = _fileNames_WereReduced;
+    shellExt->_writeZone = _writeZone;
+    shellExt->_elimDup = _elimDup;
 
     if (cmi.CtxCommandType == CtxCommandType_CrcRoot && !useCascadedCrc)
       shellExt->IsSeparator = true;
@@ -1631,7 +1637,7 @@ void CZipExplorerCommand::LoadItems(IShellItemArray *psiItemArray)
 Z7_COMWF_B CZipExplorerCommand::GetTitle(IShellItemArray *psiItemArray, LPWSTR *ppszName)
 {
   ODS("- GetTitle()")
- // COM_TRY_BEGIN
+ COM_TRY_BEGIN
   if (IsSeparator)
   {
     *ppszName = NULL;
@@ -1641,7 +1647,8 @@ Z7_COMWF_B CZipExplorerCommand::GetTitle(IShellItemArray *psiItemArray, LPWSTR *
   UString name;
   if (IsRoot)
   {
-    LoadItems(psiItemArray);
+    if (psiItemArray)
+      LoadItems(psiItemArray);
     name = "7-Zip"; //  "New"
   }
   else
@@ -1656,8 +1663,7 @@ Z7_COMWF_B CZipExplorerCommand::GetTitle(IShellItemArray *psiItemArray, LPWSTR *
   }
 
   return My_SHStrDupW(name, ppszName);
-  // return S_OK;
-  // COM_TRY_END
+  COM_TRY_END
 }
 
 
@@ -1696,13 +1702,18 @@ Z7_COMWF_B CZipExplorerCommand::GetCanonicalName(GUID *pguidCommandName)
 }
 
 
-Z7_COMWF_B CZipExplorerCommand::GetState(IShellItemArray * /* psiItemArray */, BOOL /* fOkToBeSlow */, EXPCMDSTATE *pCmdState)
+Z7_COMWF_B CZipExplorerCommand::GetState(IShellItemArray *psiItemArray, BOOL fOkToBeSlow, EXPCMDSTATE *pCmdState)
 {
-  // COM_TRY_BEGIN
-  ODS("- GetState()")
+  COM_TRY_BEGIN
   *pCmdState = ECS_ENABLED;
+  if (IsRoot && psiItemArray && SubCommands.IsEmpty() && fOkToBeSlow)
+  {
+    LoadItems(psiItemArray);
+    if (SubCommands.IsEmpty())
+      *pCmdState = ECS_HIDDEN;
+  }
   return S_OK;
-  // COM_TRY_END
+  COM_TRY_END
 }
 
 
@@ -1719,6 +1730,8 @@ Z7_COMWF_B CZipExplorerCommand::Invoke(IShellItemArray *psiItemArray, IBindCtx *
   _fileNames.Clear();
   UStringVector paths;
   RINOK(LoadPaths(psiItemArray, paths))
+  if (paths.IsEmpty())
+    return E_INVALIDARG;
   _fileNames = paths;
   return InvokeCommandCommon(_commandMap_Cur[0]);
 
@@ -1772,7 +1785,7 @@ Z7_COMWF_B CZipExplorerCommand::EnumSubCommands(IEnumExplorerCommand **ppEnum)
     }
   }
  
-  // shellExt->
+  CurrentSubCommand = 0;
   return QueryInterface(IID_IEnumExplorerCommand, (void **)ppEnum);
 
   // return S_OK;

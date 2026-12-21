@@ -84,6 +84,7 @@ struct CExtractOptions: public CExtractOptionsBase
 
 struct CDecompressStat
 {
+  FString OutputFolder;
   UInt64 NumArchives;
   UInt64 UnpackSize;
   UInt64 AltStreams_UnpackSize;
@@ -94,6 +95,7 @@ struct CDecompressStat
 
   void Clear()
   {
+    OutputFolder.Empty();
     NumArchives = UnpackSize = AltStreams_UnpackSize = PackSize = NumFolders = NumFiles = NumAltStreams = 0;
   }
 };
